@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/race-oracle", "crates/race-oracle-cli", "crates/last-roll-wasm"]
+resolver = "3"

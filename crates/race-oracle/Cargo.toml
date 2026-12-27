@@ -1,0 +1,21 @@
+[package]
+name = "race-oracle"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[test]]
+name = "solver_parity"
+path = "../../tests/solver_parity.rs"
+
+[[test]]
+name = "evaluation_boundary"
+path = "../../tests/evaluation_boundary.rs"
+
+[[test]]
+name = "witness_explanations"
+path = "../../tests/witness_explanations.rs"
+
+[[test]]
+name = "tablebase_and_puzzles"
+path = "../../tests/tablebase_and_puzzles.rs"

@@ -1,0 +1,9 @@
+.pytest_cache/
+__pycache__/
+*.pyc
+target/
+dist/
+*.lr06
+*.wasm
+node_modules/
+.venv/

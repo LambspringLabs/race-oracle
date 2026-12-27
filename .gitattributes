@@ -1,0 +1,5 @@
+web/* text eol=lf
+brand/*.txt text eol=lf
+brand/*.woff2 binary
+brand/*.png binary
+reference/replay.mjs text eol=lf

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <title>Last Roll | Lambspring Labs</title>
+  <link rel="icon" href="./flask-favicon-v1.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="identity"><img src="./flask-favicon-v1.png" alt="" width="32" height="32">
+        <div><strong>Last Roll</strong><span>Lambspring Labs</span></div>
+      </div>
+      <nav aria-label="Play mode">
+        <button id="daily" type="button" aria-pressed="true">Daily</button>
+        <button id="landmarks" type="button" aria-pressed="false">Landmarks</button>
+        <button id="sandbox" type="button" aria-pressed="false">Sandbox</button>
+      </nav>
+      <button class="text-button" id="help" type="button">How to play <span aria-hidden="true">?</span></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript and WebAssembly to use Last Roll.</noscript>
+    <div id="notice" role="status">Preparing the cubeless solver…</div>
+    <div id="game" hidden>
+      <div class="intro">
+        <div>
+          <p class="label" id="mode"></p>
+          <h1 id="title"></h1>
+        </div>
+        <label id="selector" hidden>Choose a landmark
+          <select id="landmark"></select>
+        </label>
+        <div class="segments" id="rules" role="group" aria-label="Rule context" hidden>
+          <button id="cubeless" aria-pressed="true">Cubeless</button>
+          <button id="cube" aria-pressed="false" aria-disabled="true">Cube <small>Unsupported</small></button>
+          <button id="match" aria-pressed="false" aria-disabled="true">Match <small>Unsupported</small></button>
+        </div>
+      </div>
+      <section id="editor" hidden aria-label="Position editor">
+        <div class="inputs">
+          <label>Your checkers<input id="us" inputmode="numeric" autocomplete="off" aria-describedby="notation"></label>
+          <label>Opponent<input id="them" inputmode="numeric" autocomplete="off" aria-describedby="notation"></label>
+          <label>Die 1<select id="die1"></select></label>
+          <label>Die 2<select id="die2"></select></label>
+          <button id="roll">Roll dice</button>
+          <button id="apply" class="primary">Set position</button>
+        </div>
+        <p id="notation">Enter one digit per checker, up to six per side. 244 puts one checker on 2 and two on 4.</p>
+        <p id="invalid" role="alert"></p>
+      </section>
+      <section id="race" aria-label="Cubeless bearoff">
+        <div>
+          <div id="board" aria-label="Home boards"></div>
+          <div id="inspector">
+            <span id="point-note" role="status"></span>
+            <div id="edit-point" hidden>
+              <button id="remove" aria-label="Remove a checker">−</button>
+              <button id="add" aria-label="Add a checker">+</button>
+            </div>
+          </div>
+        </div>
+        <section class="panel play" aria-label="Your decision">
+          <div id="decision">
+            <div class="between">
+              <p id="count" class="label"></p>
+              <span id="difficulty"></span>
+            </div>
+            <h2>Which play wins most often?</h2>
+            <p>Pick the checkers you want left on the board.</p>
+            <div id="choices" role="group" aria-label="Legal afterstates"></div>
+            <div class="actions">
+              <button class="primary" id="lock" disabled>Lock in play</button>
+              <button id="reset" disabled>Reset</button>
+            </div>
+          </div>
+          <div id="result" hidden>
+            <p class="label">Your result</p>
+            <h2 id="verdict" tabindex="-1"></h2>
+            <div id="comparison"></div>
+            <h3 id="optimal-heading"></h3>
+            <div id="optimal"></div>
+            <p id="lesson"></p>
+            <div class="actions">
+              <a class="button primary" href="#explorer">Explore rolls ↓</a>
+              <button id="retry">Try again</button>
+            </div>
+          </div>
+        </section>
+      </section>
+      <section class="panel" id="explorer" hidden aria-label="Roll explorer">
+        <p class="label">Roll explorer</p>
+        <h2>What can your opponent roll?</h2>
+        <p>Each square is one of 36 equally likely rolls. The sign shows which play gives you the higher chance to win after the best reply. If you already won, no reply is made.</p>
+        <div class="analysis">
+          <div>
+            <div id="grid" role="group" aria-label="Ordered rolls, first die by row and second by column"></div>
+            <div class="legend" id="legend"></div>
+            <div id="swings"></div>
+          </div>
+          <div id="detail" aria-live="polite"></div>
+        </div>
+        <details>
+          <summary>Check the arithmetic</summary>
+          <p>Doubles count once. Each other pair appears twice, so its contribution includes both orders. Add each of the 21 contributions once.</p>
+          <div id="arithmetic"></div>
+        </details>
+        <section id="evidence" aria-label="Witness for this play">
+          <h3 id="proof-label"></h3>
+          <p>Replay checks every legal reply with an independent solver. Save the pins separately to verify the exact file again later.</p>
+          <div class="actions">
+            <button id="verify">Verify witness</button>
+            <button id="download-witness" disabled>Download WitnessV2</button>
+            <button id="download-pins" disabled>Download pins</button>
+          </div>
+          <p id="verified" role="status"></p>
+        </section>
+      </section>
+    </div>
+    <details id="files">
+      <summary>Verify a saved witness</summary>
+      <p>Choose a WitnessV2 document and its original WitnessV2PinsV1 file. Both stay on your device. Use only pins you trust.</p>
+      <div class="inputs">
+        <label>WitnessV2<input type="file" id="witness-file" accept=".json,application/json"></label>
+        <label>WitnessV2PinsV1<input type="file" id="pins-file" accept=".json,application/json"></label>
+        <button id="verify-files">Verify files</button>
+      </div>
+      <p id="file-result" role="status"></p>
+    </details>
+    <footer><span>Last Roll</span> Cubeless backgammon · 1 to 6 checkers per side</footer>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <p class="label">Cubeless backgammon</p>
+    <h2 id="guide-title">How to play</h2>
+    <p>You play mint. Race to take all your checkers off before your opponent. Each number is the distance to the exit. Your pip count is the total distance left.</p>
+    <p>Use one die per move. Doubles give four moves. You can take a checker off with an exact roll, or use a larger number on your farthest checker.</p>
+    <p>Pick a legal finish for this turn. For example, 244 leaves three checkers, one on 2 and two on 4. Different move orders can lead to the same finish.</p>
+    <p>Lock in your play to see your win probability if both sides play optimally. Any exact tie for best earns full credit.</p>
+    <button class="primary" id="close">Got it</button>
+  </dialog>
+</body>
+</html>
