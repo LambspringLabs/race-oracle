@@ -2,6 +2,8 @@
 
 Exact solver for backgammon bearoff races, written in Rust with zero external dependencies, paired with the offline WebAssembly browser app (**Last Roll**). Given two home boards and a dice roll, it computes exact cubeless win probabilities over rational arithmetic, identifies every optimal afterstate without floating-point tie breaks, and emits independently replayable `WitnessV2` proofs explaining what each play costs.
 
+**Live Demo:** [Try Last Roll in your browser](https://lambspringlabs.github.io/race-oracle/) (runs locally in WebAssembly with zero network requests after load).
+
 ## Why Exact Two-Sided Play Matters
 
 Ranking bearoff moves by a player's own finish-roll distribution can pick the wrong move. Take `6666` vs `1333` with roll `1-1`:
